@@ -1,0 +1,18 @@
+# Render deploy - https://dashboard.render.com -> New -> Blueprint -> is repo ko select karo
+services:
+  - type: web
+    name: autopump
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter   # free plan par 15 min idle par sleep hota hai - scheduler ke liye Starter ($7/mo) ya hamesha-on plan lo, warna 6h job miss ho jayega
+    envVars:
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: SECRET_KEY
+        generateValue: true
+      - key: OC_USERNAME
+        sync: false
+      - key: OC_PASSWORD
+        sync: false
+      - key: BUMP_INTERVAL_HOURS
+        value: "6"
