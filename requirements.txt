@@ -1,6 +1,6 @@
 Flask==3.0.3
 APScheduler==3.10.4
-playwright==1.44.0
+playwright==1.55.0
 cryptography==42.0.8
 pyotp==2.9.0
 gunicorn==22.0.0
