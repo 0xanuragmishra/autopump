@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autopump</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#0f1115;color:#e8e8e8}
+a{color:#7cc4ff} .card{background:#1a1d24;border:1px solid #333;border-radius:12px;padding:16px;margin:14px 0}
+input,button{padding:10px;border-radius:8px;border:1px solid #444;background:#222;color:#fff} button{background:#2e7d32;border:none;cursor:pointer}
+button.danger{background:#8e2424} button.secondary{background:#333} input{width:100%;box-sizing:border-box;margin:6px 0}
+table{width:100%;border-collapse:collapse} td,th{padding:8px;border-bottom:1px solid #333;text-align:left;font-size:14px;word-break:break-all}
+.flash{background:#2b3a2b;padding:10px;border-radius:8px} .muted{color:#999;font-size:13px} .badge{padding:2px 8px;border-radius:20px;background:#333;font-size:12px}</style>
+</head><body>
+<h1>⬆️ Autopump</h1>
+<p class="muted">Free bump - har <b>{{ bump_hours }} ghante + {{ buffer_min }} min</b> buffer (OwnedCore rule: free bump once every 6 hours). Sirf official Bump button click hota hai, koi reply post nahi hota.</p>
+<p>OwnedCore login: <b>{{ '✅ set hai' if creds_set else '❌ set nahi hai - neeche Settings me save karo ya deploy env me OC_USERNAME / OC_PASSWORD dalo' }}</b> &nbsp;|&nbsp; <a href="/logout">Logout</a> &nbsp;|&nbsp; <a href="/health">Health</a></p>
+{% with m=get_flashed_messages() %}{% for x in m %}<p class="flash">{{ x }}</p>{% endfor %}{% endwith %}
+
+<div class="card"><h3>➕ Post / Thread add karo</h3>
+<form method="post" action="/add"><input name="url" placeholder="https://www.ownedcore.com/forums/mmo-trading-market/.../123456-title.html" required>
+<input name="title" placeholder="Title (optional - pehchan ke liye)">
+<button>Add thread - har 6h auto bump</button></form>
+<p class="muted">Sirf apne khud ke threads add karo. Max 3 threads first page rule yaad rakho.</p></div>
+
+<div class="card"><h3>📋 Mere threads</h3>
+{% if threads %}<table><tr><th>Thread</th><th>Status</th><th>Last bump</th><th>Next bump</th><th>Action</th></tr>
+{% for t in threads %}<tr><td><a href="{{ t.url }}" target="_blank">{{ t.title or t.url }}</a><br><span class="muted">{{ t.url }}</span></td>
+<td><span class="badge">{{ t.last_status }}</span><br><span class="muted">{{ t.last_message[:120] }}</span></td>
+<td>{{ t.last_bump_at or '-' }}</td><td>{{ next_bump_for(t) }}</td>
+<td><form method="post" action="/bump-now/{{ t.id }}" style="display:inline"><button class="secondary">Bump now</button></form>
+<form method="post" action="/toggle/{{ t.id }}" style="display:inline"><button class="secondary">{{ 'Pause' if t.enabled else 'Resume' }}</button></form>
+<form method="post" action="/delete/{{ t.id }}" style="display:inline" onsubmit="return confirm('Delete?')"><button class="danger">Delete</button></form></td></tr>
+{% endfor %}</table>{% else %}<p class="muted">Abhi koi thread nahi - upar se add karo.</p>{% endif %}</div>
+
+<div class="card"><h3>🔐 OwnedCore login (Settings)</h3>
+<form method="post" action="/settings"><input name="oc_username" placeholder="OwnedCore username">
+<input name="oc_password" type="password" placeholder="OwnedCore password">
+<input name="oc_totp" placeholder="2FA TOTP secret (optional - sirf agar 2FA on hai)">
+<button>Save login (encrypted)</button></form>
+<form method="post" action="/test-login" style="margin-top:8px"><button class="secondary">Test Login - bina bump kiye check karo</button></form>
+<p class="muted">Best practice: deploy host ke Environment Variables me OC_USERNAME / OC_PASSWORD set karo, dashboard me save karna second option hai. Password kabhi code / git me mat dalo.</p></div>
+
+<div class="card"><h3>🕒 Recent logs (last 50)</h3>
+{% for l in logs %}<p><span class="badge">{{ l.status }}</span> {{ l.at }} - {{ l.url or '' }}<br><span class="muted">{{ l.message }}</span></p>{% endfor %}</div>
+</body></html>
